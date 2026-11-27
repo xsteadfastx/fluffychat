@@ -822,10 +822,20 @@ class ChatController extends State<ChatPageWithRoom>
 
   Future<void> sendImageFromClipBoard(Uint8List? image) async {
     if (image == null) return;
+    final mimeType = lookupMimeType('', headerBytes: image) ?? 'image/png';
+    // On dart:io XFile ignores `name` and takes it from `path`.
+    final fileName = 'image.${extensionFromMime(mimeType) ?? 'png'}';
     await showAdaptiveDialog(
       context: context,
       builder: (c) => SendFileDialog(
-        files: [XFile.fromData(image)],
+        files: [
+          XFile.fromData(
+            image,
+            name: fileName,
+            path: fileName,
+            mimeType: mimeType,
+          ),
+        ],
         room: room,
         outerContext: context,
         threadRootEventId: activeThreadId,
